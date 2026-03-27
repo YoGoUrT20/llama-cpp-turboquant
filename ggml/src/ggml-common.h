@@ -267,6 +267,28 @@ typedef struct {
 static_assert(sizeof(block_tq2_0) == sizeof(ggml_half) + QK_K / 4, "wrong tq2_0 block size/padding");
 
 //
+// TurboQuant quantization structures
+// Uses dense QR random rotation + Max-Lloyd codebook quantization
+// Block size 32 to divide all common head dimensions (64, 96, 128, 256)
+//
+
+#define QK_TBQ 32
+
+// TurboQuant 3-bit: ~3.5 bpw (12B data + 2B norm per 32 elements)
+typedef struct {
+    uint8_t qs[QK_TBQ * 3 / 8]; // 12 bytes: 3-bit codebook indices, packed
+    ggml_half d;                  // L2 norm of the row (only block 0 is read)
+} block_tbq3_0;
+static_assert(sizeof(block_tbq3_0) == sizeof(ggml_half) + QK_TBQ * 3 / 8, "wrong tbq3_0 block size/padding");
+
+// TurboQuant 4-bit: ~4.5 bpw (16B data + 2B norm per 32 elements)
+typedef struct {
+    uint8_t qs[QK_TBQ / 2]; // 16 bytes: 4-bit codebook indices as nibbles
+    ggml_half d;              // L2 norm of the row (only block 0 is read)
+} block_tbq4_0;
+static_assert(sizeof(block_tbq4_0) == sizeof(ggml_half) + QK_TBQ / 2, "wrong tbq4_0 block size/padding");
+
+//
 // Super-block quantization structures
 //
 

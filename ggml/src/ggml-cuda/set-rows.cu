@@ -1,5 +1,6 @@
 #include "set-rows.cuh"
 #include "cpy-utils.cuh"
+#include "turboq.cuh"
 
 typedef void (*set_rows_kernel_t)(const char * src, char * dst);
 
@@ -307,6 +308,26 @@ static void set_rows_cuda(ggml_backend_cuda_context & ctx, const ggml_tensor * s
             nb01, nb02, nb03,
             nb10, nb11, nb12,
             nb1, nb2, nb3,
+            stream
+        );
+    } else if (dst->type == GGML_TYPE_TBQ3_0) {
+        ggml_cuda_op_set_rows_tbq3_0(
+            src0_d, src1_d, dst->data,
+            ne00, ne01, ne02, ne03,
+            nb01, nb02, nb03,
+            nb10, nb11, nb12,
+            nb1, nb2, nb3,
+            std::is_same<idx_t, int64_t>::value,
+            stream
+        );
+    } else if (dst->type == GGML_TYPE_TBQ4_0) {
+        ggml_cuda_op_set_rows_tbq4_0(
+            src0_d, src1_d, dst->data,
+            ne00, ne01, ne02, ne03,
+            nb01, nb02, nb03,
+            nb10, nb11, nb12,
+            nb1, nb2, nb3,
+            std::is_same<idx_t, int64_t>::value,
             stream
         );
     } else {
